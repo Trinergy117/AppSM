@@ -10,16 +10,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udistrital.appsm.ui.theme.AppSMTheme
+import com.udistrital.appsm.ui.viewmodel.AuthUiState
+import com.udistrital.appsm.ui.viewmodel.AuthViewModel
 
 @Composable
-fun RegisterScreen() {
+fun RegisterScreen(
+    viewModel: AuthViewModel = viewModel(),
+    onNavigateToLogin: () -> Unit = {},
+    onRegisterSuccess: () -> Unit = {}
+) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
+    val uiState by viewModel.uiState.collectAsState()
+    
+    // Manejar la navegación de éxito
+    LaunchedEffect(uiState) {
+        if (uiState is AuthUiState.Success) {
+            onRegisterSuccess()
+            viewModel.resetState()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -75,16 +91,54 @@ fun RegisterScreen() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
+        // Si el estado es Error, mostramos el mensaje
+        if (uiState is AuthUiState.Error) {
+            Text(
+                text = (uiState as AuthUiState.Error).message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+        
+        // Validación local básica antes de llamar al viewModel
+        val passwordsMatch = password == confirmPassword && password.isNotEmpty()
+
         Button(
-            onClick = { /* TODO */ },
-            modifier = Modifier.fillMaxWidth()
+            onClick = { 
+                if (passwordsMatch) {
+                    viewModel.register(name, email, password) 
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AuthUiState.Loading && passwordsMatch
         ) {
-            Text("Register")
+            if (uiState is AuthUiState.Loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Register")
+            }
+        }
+        
+        // Mensaje si las contraseñas no coinciden
+        if (!passwordsMatch && confirmPassword.isNotEmpty()) {
+            Text(
+                text = "Passwords do not match",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelSmall
+            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = { /* TODO */ }) {
+        TextButton(
+            onClick = onNavigateToLogin,
+            enabled = uiState !is AuthUiState.Loading
+        ) {
             Text("Already have an account? Sign in")
         }
     }

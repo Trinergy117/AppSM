@@ -1,4 +1,3 @@
-
 package com.udistrital.appsm.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -12,16 +11,26 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udistrital.appsm.domain.model.TelemetryStatus
 import com.udistrital.appsm.ui.theme.AppSMTheme
+import com.udistrital.appsm.ui.viewmodel.DashboardUiState
+import com.udistrital.appsm.ui.viewmodel.DashboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardScreen() {
+fun DashboardScreen(
+    viewModel: DashboardViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -42,7 +51,7 @@ fun DashboardScreen() {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { /* TODO */ }) {
+            FloatingActionButton(onClick = { viewModel.downloadReport() }) {
                 Icon(imageVector = Icons.Default.Download, contentDescription = "Download Report")
             }
         },
@@ -84,50 +93,64 @@ fun DashboardScreen() {
                 )
             }
         }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                Text(
-                    text = "Current Status",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+    ) { innerPadding ->
+        when (uiState) {
+            is DashboardUiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
             }
+            is DashboardUiState.Success -> {
+                val telemetry = (uiState as DashboardUiState.Success).telemetry
+                
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Current Status",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-            // Temperature Card
-            item {
-                TelemetryCard(
-                    title = "Temperature",
-                    value = "24.5 °C",
-                    status = "Normal",
-                    isWarning = false
-                )
+                    // Temperature Card
+                    item {
+                        TelemetryCard(
+                            title = "Temperature",
+                            value = "%.1f °C".format(telemetry.temperature),
+                            status = telemetry.status.name,
+                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.temperature > 28.0
+                        )
+                    }
+
+                    // Humidity Card
+                    item {
+                        TelemetryCard(
+                            title = "Humidity",
+                            value = "%.1f %%".format(telemetry.humidity),
+                            status = "Normal",
+                            isWarning = false
+                        )
+                    }
+
+                    // CO2 Example Card
+                    item {
+                        TelemetryCard(
+                            title = "CO2 Level",
+                            value = "%.0f ppm".format(telemetry.co2Level),
+                            status = telemetry.status.name,
+                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.co2Level > 1000.0
+                        )
+                    }
+                }
             }
-
-            // Humidity Card
-            item {
-                TelemetryCard(
-                    title = "Humidity",
-                    value = "65 %",
-                    status = "Normal",
-                    isWarning = false
-                )
-            }
-
-            // Warning Example Card
-            item {
-                TelemetryCard(
-                    title = "CO2 Level",
-                    value = "1200 ppm",
-                    status = "High - Requires Attention",
-                    isWarning = true
-                )
+            else -> {
+                // Handle error state or others if necessary
             }
         }
     }

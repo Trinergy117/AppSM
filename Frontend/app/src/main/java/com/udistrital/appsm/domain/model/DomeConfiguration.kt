@@ -1,5 +1,4 @@
 package com.udistrital.appsm.domain.model
-
 /**
  * Entidad de Configuración en el dominio.
  * Maneja los umbrales para las notificaciones de emergencia.
