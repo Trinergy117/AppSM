@@ -23,7 +23,9 @@ import com.udistrital.appsm.ui.theme.AppSMTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlertsScreen() {
+fun AlertsScreen(
+    onNavigateBack: () -> Unit = {}
+) {
     var enablePushNotifications by remember { mutableStateOf(false) }
     var emailAlertsCritical by remember { mutableStateOf(false) }
 

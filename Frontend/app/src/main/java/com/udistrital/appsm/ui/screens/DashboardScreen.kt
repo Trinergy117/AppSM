@@ -27,7 +27,12 @@ import com.udistrital.appsm.ui.viewmodel.DashboardViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: DashboardViewModel = viewModel(),
+    onNavigateToAlerts: () -> Unit = {},
+    onNavigateToControl: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
+    onNavigateToHistory: (String) -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -35,18 +40,10 @@ fun DashboardScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Monitoring System") },
-                navigationIcon = {
-                    IconButton(onClick = { /* TODO */ }) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Menu"
-                        )
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary, // Cambia el color del fondo de la barra
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary, // Cambia el color del texto del título
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary // Cambia el color del ícono de navegación
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         },
@@ -73,7 +70,7 @@ fun DashboardScreen(
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { /* TODO */ },
+                    onClick = onNavigateToControl,
                     icon = { Icon(Icons.Default.Tune, contentDescription = "Controls") },
                     label = { Text("Controls") },
                     colors = NavigationBarItemDefaults.colors(
@@ -83,7 +80,7 @@ fun DashboardScreen(
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { /* TODO */ },
+                    onClick = onNavigateToSettings,
                     icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
                     label = { Text("Settings") },
                     colors = NavigationBarItemDefaults.colors(
@@ -124,7 +121,8 @@ fun DashboardScreen(
                             title = "Temperature",
                             value = "%.1f °C".format(telemetry.temperature),
                             status = telemetry.status.name,
-                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.temperature > 28.0
+                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.temperature > 28.0,
+                            onClick = { onNavigateToHistory("Temperature") }
                         )
                     }
 
@@ -134,7 +132,8 @@ fun DashboardScreen(
                             title = "Humidity",
                             value = "%.1f %%".format(telemetry.humidity),
                             status = "Normal",
-                            isWarning = false
+                            isWarning = false,
+                            onClick = { onNavigateToHistory("Humidity") }
                         )
                     }
 
@@ -144,7 +143,8 @@ fun DashboardScreen(
                             title = "CO2 Level",
                             value = "%.0f ppm".format(telemetry.co2Level),
                             status = telemetry.status.name,
-                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.co2Level > 1000.0
+                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.co2Level > 1000.0,
+                            onClick = { onNavigateToHistory("CO2") }
                         )
                     }
                 }
@@ -161,10 +161,12 @@ fun TelemetryCard(
     title: String,
     value: String,
     status: String,
-    isWarning: Boolean
+    isWarning: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = if (isWarning) MaterialTheme.colorScheme.errorContainer
                              else MaterialTheme.colorScheme.surfaceVariant

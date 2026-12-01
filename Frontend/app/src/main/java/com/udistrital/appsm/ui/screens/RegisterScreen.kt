@@ -18,7 +18,7 @@ import com.udistrital.appsm.ui.viewmodel.AuthViewModel
 @Composable
 fun RegisterScreen(
     viewModel: AuthViewModel = viewModel(),
-    onNavigateToLogin: () -> Unit = {},
+    onNavigateBack: () -> Unit = {},
     onRegisterSuccess: () -> Unit = {}
 ) {
     var name by remember { mutableStateOf("") }
@@ -40,6 +40,7 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .systemBarsPadding()
             .padding(16.dp)
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,7 +137,7 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(
-            onClick = onNavigateToLogin,
+            onClick = onNavigateBack,
             enabled = uiState !is AuthUiState.Loading
         ) {
             Text("Already have an account? Sign in")

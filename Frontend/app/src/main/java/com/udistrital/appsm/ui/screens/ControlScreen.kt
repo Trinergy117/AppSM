@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,7 +19,9 @@ import com.udistrital.appsm.ui.theme.AppSMTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ControlScreen() {
+fun ControlScreen(
+    onNavigateBack: () -> Unit = {}
+) {
     var maxTemp by remember { mutableFloatStateOf(30f) }
     var minHumidity by remember { mutableFloatStateOf(40f) }
     var waterPump1 by remember { mutableStateOf(true) }
@@ -29,10 +32,10 @@ fun ControlScreen() {
             TopAppBar(
                 title = { Text("System Controls") },
                 navigationIcon = {
-                    IconButton(onClick = { /* TODO */ }) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Menu"
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
                         )
                     }
                 },
