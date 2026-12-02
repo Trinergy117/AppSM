@@ -8,16 +8,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.udistrital.appsm.ui.theme.AppSMTheme
+import com.udistrital.appsm.ui.util.AppStrings
 import com.udistrital.appsm.ui.viewmodel.AuthUiState
 import com.udistrital.appsm.ui.viewmodel.AuthViewModel
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 
 @Composable
 fun RegisterScreen(
     viewModel: AuthViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateBack: () -> Unit = {},
     onRegisterSuccess: () -> Unit = {}
 ) {
@@ -25,6 +26,9 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
 
     val scrollState = rememberScrollState()
     val uiState by viewModel.uiState.collectAsState()
@@ -47,7 +51,7 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Create Account",
+            text = strings.registerTitle,
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -57,7 +61,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Full Name") },
+            label = { Text(strings.registerName) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -66,7 +72,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("Email") },
+            label = { Text(strings.registerEmail) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -75,7 +83,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Password") },
+            label = { Text(strings.registerPassword) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
@@ -85,7 +95,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = confirmPassword,
             onValueChange = { confirmPassword = it },
-            label = { Text("Confirm Password") },
+            label = { Text(strings.registerConfirmPassword) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
@@ -121,14 +133,14 @@ fun RegisterScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Register")
+                Text(strings.registerButton)
             }
         }
         
         // Mensaje si las contraseñas no coinciden
         if (!passwordsMatch && confirmPassword.isNotEmpty()) {
             Text(
-                text = "Passwords do not match",
+                text = strings.registerPassMismatch,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.labelSmall
             )
@@ -140,17 +152,7 @@ fun RegisterScreen(
             onClick = onNavigateBack,
             enabled = uiState !is AuthUiState.Loading
         ) {
-            Text("Already have an account? Sign in")
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun RegisterScreenPreview() {
-    AppSMTheme {
-        Surface {
-            RegisterScreen()
+            Text(strings.registerAlreadyAccount)
         }
     }
 }

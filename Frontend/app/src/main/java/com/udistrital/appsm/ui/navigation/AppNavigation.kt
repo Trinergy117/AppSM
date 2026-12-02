@@ -1,6 +1,7 @@
 package com.udistrital.appsm.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -11,16 +12,31 @@ import com.udistrital.appsm.ui.screens.ControlScreen
 import com.udistrital.appsm.ui.screens.AlertsScreen
 import com.udistrital.appsm.ui.screens.SettingsScreen
 import com.udistrital.appsm.ui.screens.HistoryScreen
+import com.udistrital.appsm.ui.viewmodel.ControlViewModel
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val controlViewModel: ControlViewModel = viewModel()
+    val settingsViewModel: SettingsViewModel = viewModel()
+
+    val navigateToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo("dashboard") {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     NavHost(navController = navController, startDestination = "login") {
         composable("login") {
             LoginScreen(
+                settingsViewModel = settingsViewModel,
                 onNavigateToRegister = {
                     navController.navigate("register")
                 },
@@ -35,6 +51,7 @@ fun AppNavigation() {
 
         composable("register") {
             RegisterScreen(
+                settingsViewModel = settingsViewModel,
                 onNavigateBack = {
                     navController.popBackStack()
                 },
@@ -47,14 +64,15 @@ fun AppNavigation() {
 
         composable("dashboard") {
             DashboardScreen(
+                settingsViewModel = settingsViewModel,
                 onNavigateToAlerts = {
                     navController.navigate("alerts")
                 },
                 onNavigateToControl = {
-                    navController.navigate("control")
+                    navigateToTab("control")
                 },
                 onNavigateToSettings = {
-                    navController.navigate("settings")
+                    navigateToTab("settings")
                 },
                 onNavigateToHistory = { metric ->
                     navController.navigate("history/$metric")
@@ -69,6 +87,7 @@ fun AppNavigation() {
 
         composable("alerts") {
             AlertsScreen(
+                settingsViewModel = settingsViewModel,
                 onNavigateBack = {
                     navController.popBackStack()
                 }
@@ -77,16 +96,25 @@ fun AppNavigation() {
 
         composable("control") {
             ControlScreen(
-                onNavigateBack = {
-                    navController.popBackStack()
+                viewModel = controlViewModel,
+                settingsViewModel = settingsViewModel,
+                onNavigateToDashboard = {
+                    navigateToTab("dashboard")
+                },
+                onNavigateToSettings = {
+                    navigateToTab("settings")
                 }
             )
         }
         
         composable("settings") {
             SettingsScreen(
-                onNavigateBack = {
-                    navController.popBackStack()
+                settingsViewModel = settingsViewModel,
+                onNavigateToDashboard = {
+                    navigateToTab("dashboard")
+                },
+                onNavigateToControl = {
+                    navigateToTab("control")
                 }
             )
         }
@@ -98,6 +126,7 @@ fun AppNavigation() {
             val metric = backStackEntry.arguments?.getString("metric") ?: "Unknown"
             HistoryScreen(
                 metric = metric,
+                settingsViewModel = settingsViewModel,
                 onNavigateBack = {
                     navController.popBackStack()
                 }

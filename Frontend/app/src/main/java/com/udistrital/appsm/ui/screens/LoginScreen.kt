@@ -10,17 +10,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udistrital.appsm.ui.theme.AppSMTheme
+import com.udistrital.appsm.ui.util.AppStrings
 import com.udistrital.appsm.ui.viewmodel.AuthUiState
 import com.udistrital.appsm.ui.viewmodel.AuthViewModel
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 
 @Composable
 fun LoginScreen(
     viewModel: AuthViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateToRegister: () -> Unit = {},
     onLoginSuccess: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
 
     // Recolectar el estado del ViewModel para actualizar la UI en tiempo real
     val uiState by viewModel.uiState.collectAsState()
@@ -42,7 +48,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Monitoring System",
+            text = strings.dashboardTitle,
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -50,7 +56,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Login",
+            text = strings.loginTitle,
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -59,7 +65,9 @@ fun LoginScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("Email") },
+            label = { Text(strings.loginEmail) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -68,7 +76,9 @@ fun LoginScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Password") },
+            label = { Text(strings.loginPassword) },
+            enabled = uiState !is AuthUiState.Loading,
+            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
@@ -97,7 +107,7 @@ fun LoginScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Sign In")
+                Text(strings.loginButton)
             }
         }
 
@@ -107,17 +117,7 @@ fun LoginScreen(
             onClick = onNavigateToRegister,
             enabled = uiState !is AuthUiState.Loading
         ) {
-            Text("Don't have an account? Register here")
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    AppSMTheme {
-        Surface {
-            LoginScreen()
+            Text(strings.loginNoAccount)
         }
     }
 }

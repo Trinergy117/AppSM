@@ -17,18 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.udistrital.appsm.ui.theme.AppSMTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udistrital.appsm.ui.util.AppStrings
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlertsScreen(
+    settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
     var enablePushNotifications by remember { mutableStateOf(false) }
     var emailAlertsCritical by remember { mutableStateOf(false) }
+
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -42,7 +47,7 @@ fun AlertsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Alerts")
+                        Text(strings.alertsTitle)
                         Icon(
                             imageVector = Icons.Default.Notifications,
                             contentDescription = "Alerts Icon"
@@ -53,7 +58,7 @@ fun AlertsScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = strings.back
                         )
                     }
                 },
@@ -73,8 +78,8 @@ fun AlertsScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Speed, contentDescription = "Dashboard") },
-                    label = { Text("Dashboard") },
+                    icon = { Icon(Icons.Default.Speed, contentDescription = strings.navDashboard) },
+                    label = { Text(strings.navDashboard) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -83,8 +88,8 @@ fun AlertsScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Tune, contentDescription = "Controls") },
-                    label = { Text("Controls") },
+                    icon = { Icon(Icons.Default.Tune, contentDescription = strings.navControls) },
+                    label = { Text(strings.navControls) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -93,8 +98,8 @@ fun AlertsScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = strings.navSettings) },
+                    label = { Text(strings.navSettings) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -133,14 +138,9 @@ fun AlertsScreen(
                         Column {
                             Row {
                                 Text(
-                                    text = "Critical: ",
+                                    text = strings.alertCriticalBanner,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                                Text(
-                                    text = "Water pH level is too high!",
-                                    style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }
@@ -162,7 +162,7 @@ fun AlertsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Recent Alerts",
+                            text = strings.recentAlerts,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -178,7 +178,7 @@ fun AlertsScreen(
                                 tint = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = "High Water Temperature (28°C) - 5 min ago",
+                                text = strings.alertHighTemp,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -194,7 +194,7 @@ fun AlertsScreen(
                                 tint = Color(0xFFE65100)
                             )
                             Text(
-                                text = "Low Air Humidity (35%) - 30 min ago",
+                                text = strings.alertLowHumid,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -210,7 +210,7 @@ fun AlertsScreen(
                                 tint = Color(0xFF2E7D32)
                             )
                             Text(
-                                text = "Water Pump 1 activated - 1 hour ago",
+                                text = strings.alertPumpActivated,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -231,7 +231,7 @@ fun AlertsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            text = "Alert Settings",
+                            text = strings.alertSettings,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -242,7 +242,7 @@ fun AlertsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Enable Push Notifications",
+                                text = strings.enablePushNotifications,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Switch(
@@ -251,7 +251,7 @@ fun AlertsScreen(
                                     enablePushNotifications = newValue
                                     scope.launch {
                                         snackbarHostState.currentSnackbarData?.dismiss()
-                                        snackbarHostState.showSnackbar("Preferencias de alertas guardadas")
+                                        snackbarHostState.showSnackbar(strings.alertPreferencesSaved)
                                     }
                                 }
                             )
@@ -263,7 +263,7 @@ fun AlertsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Email Alerts for Critical Issues",
+                                text = strings.emailAlertsCritical,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Switch(
@@ -272,7 +272,7 @@ fun AlertsScreen(
                                     emailAlertsCritical = newValue
                                     scope.launch {
                                         snackbarHostState.currentSnackbarData?.dismiss()
-                                        snackbarHostState.showSnackbar("Preferencias de alertas guardadas")
+                                        snackbarHostState.showSnackbar(strings.alertPreferencesSaved)
                                     }
                                 }
                             )
@@ -281,13 +281,5 @@ fun AlertsScreen(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AlertsScreenPreview() {
-    AppSMTheme {
-        AlertsScreen()
     }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
@@ -21,13 +20,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udistrital.appsm.domain.model.TelemetryStatus
 import com.udistrital.appsm.ui.theme.AppSMTheme
+import com.udistrital.appsm.ui.util.AppStrings
 import com.udistrital.appsm.ui.viewmodel.DashboardUiState
 import com.udistrital.appsm.ui.viewmodel.DashboardViewModel
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateToAlerts: () -> Unit = {},
     onNavigateToControl: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
@@ -35,11 +37,13 @@ fun DashboardScreen(
     onLogout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Monitoring System") },
+                title = { Text(strings.dashboardTitle) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -49,7 +53,7 @@ fun DashboardScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { viewModel.downloadReport() }) {
-                Icon(imageVector = Icons.Default.Download, contentDescription = "Download Report")
+                Icon(imageVector = Icons.Default.Download, contentDescription = strings.downloadReport)
             }
         },
         bottomBar = {
@@ -60,8 +64,8 @@ fun DashboardScreen(
                 NavigationBarItem(
                     selected = true,
                     onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Speed, contentDescription = "Dashboard") },
-                    label = { Text("Dashboard") },
+                    icon = { Icon(Icons.Default.Speed, contentDescription = strings.navDashboard) },
+                    label = { Text(strings.navDashboard) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.onPrimary,
@@ -71,8 +75,8 @@ fun DashboardScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = onNavigateToControl,
-                    icon = { Icon(Icons.Default.Tune, contentDescription = "Controls") },
-                    label = { Text("Controls") },
+                    icon = { Icon(Icons.Default.Tune, contentDescription = strings.navControls) },
+                    label = { Text(strings.navControls) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -81,8 +85,8 @@ fun DashboardScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = onNavigateToSettings,
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = strings.navSettings) },
+                    label = { Text(strings.navSettings) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -109,7 +113,7 @@ fun DashboardScreen(
                 ) {
                     item {
                         Text(
-                            text = "Current Status",
+                            text = strings.dashboardStatusHeader,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -117,10 +121,15 @@ fun DashboardScreen(
 
                     // Temperature Card
                     item {
+                        val statusText = when (telemetry.status) {
+                            TelemetryStatus.NORMAL -> strings.statusNormal
+                            TelemetryStatus.WARNING -> strings.statusWarning
+                            TelemetryStatus.CRITICAL -> strings.statusCritical
+                        }
                         TelemetryCard(
-                            title = "Temperature",
+                            title = strings.metricTemperature,
                             value = "%.1f °C".format(telemetry.temperature),
-                            status = telemetry.status.name,
+                            status = statusText,
                             isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.temperature > 28.0,
                             onClick = { onNavigateToHistory("Temperature") }
                         )
@@ -129,22 +138,27 @@ fun DashboardScreen(
                     // Humidity Card
                     item {
                         TelemetryCard(
-                            title = "Humidity",
+                            title = strings.metricHumidity,
                             value = "%.1f %%".format(telemetry.humidity),
-                            status = "Normal",
+                            status = strings.statusNormal,
                             isWarning = false,
                             onClick = { onNavigateToHistory("Humidity") }
                         )
                     }
 
-                    // CO2 Example Card
+                    // pH Level Card
                     item {
+                        val statusText = when (telemetry.status) {
+                            TelemetryStatus.NORMAL -> strings.statusNormal
+                            TelemetryStatus.WARNING -> strings.statusWarning
+                            TelemetryStatus.CRITICAL -> strings.statusCritical
+                        }
                         TelemetryCard(
-                            title = "CO2 Level",
-                            value = "%.0f ppm".format(telemetry.co2Level),
-                            status = telemetry.status.name,
-                            isWarning = telemetry.status != TelemetryStatus.NORMAL && telemetry.co2Level > 1000.0,
-                            onClick = { onNavigateToHistory("CO2") }
+                            title = strings.metricPh,
+                            value = "%.2f pH".format(telemetry.phLevel),
+                            status = statusText,
+                            isWarning = telemetry.status != TelemetryStatus.NORMAL && (telemetry.phLevel < 5.5 || telemetry.phLevel > 6.5),
+                            onClick = { onNavigateToHistory("pH") }
                         )
                     }
                 }

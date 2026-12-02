@@ -1,6 +1,5 @@
 package com.udistrital.appsm.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottomAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStartAxis
@@ -22,6 +22,8 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLa
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.core.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.core.cartesian.data.lineSeries
+import com.udistrital.appsm.ui.util.AppStrings
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,6 +33,7 @@ import java.util.TimeZone
 @Composable
 fun HistoryScreen(
     metric: String,
+    settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
     var showFromDatePicker by remember { mutableStateOf(false) }
@@ -38,6 +41,9 @@ fun HistoryScreen(
 
     var selectedFromDateMillis by remember { mutableStateOf<Long?>(null) }
     var selectedToDateMillis by remember { mutableStateOf<Long?>(null) }
+
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
 
     fun formatDate(millis: Long?): String {
         if (millis == null) return ""
@@ -48,25 +54,45 @@ fun HistoryScreen(
     }
 
     val isTemperature = metric.contains("Temp", ignoreCase = true)
+    val isHumidity = metric.contains("Hum", ignoreCase = true)
 
-    val dataPoints: List<Float> = remember(isTemperature) {
-        if (isTemperature) {
-            listOf(
-                19.5f, 20.0f, 18.5f, 21.0f, 25.5f, 21.5f, 19.0f, // Semana 1 (Día 5: 25.5°C desfase)
+    val localizedMetric = when {
+        isTemperature -> strings.metricTemperature
+        isHumidity -> strings.metricHumidity
+        else -> strings.metricPh
+    }
+
+    val dataPoints: List<Float> = remember(metric) {
+        when {
+            isTemperature -> listOf(
+                19.5f, 20.0f, 18.5f, 21.0f, 25.5f, 21.5f, 19.0f, // Semana 1
                 20.5f, 18.8f, 19.2f, 21.8f, 20.1f, 19.7f, 22.0f, // Semana 2
-                18.2f, 20.8f, 21.4f, 26.0f, 21.9f, 19.3f, 20.0f  // Semana 3 (Día 18: 26.0°C desfase)
+                18.2f, 20.8f, 21.4f, 26.0f, 21.9f, 19.3f, 20.0f  // Semana 3
             )
-        } else {
-            listOf(
-                55.0f, 60.0f, 62.0f, 58.0f, 42.0f, 57.0f, 64.0f, // Semana 1 (Día 5: 42% desfase)
+            isHumidity -> listOf(
+                55.0f, 60.0f, 62.0f, 58.0f, 42.0f, 57.0f, 64.0f, // Semana 1
                 66.0f, 53.0f, 61.0f, 68.0f, 59.0f, 65.0f, 52.0f, // Semana 2
-                58.0f, 63.0f, 67.0f, 76.0f, 61.0f, 54.0f, 59.0f  // Semana 3 (Día 18: 76% desfase)
+                58.0f, 63.0f, 67.0f, 76.0f, 61.0f, 54.0f, 59.0f  // Semana 3
+            )
+            else -> listOf(
+                5.8f, 6.1f, 6.0f, 6.3f, 7.2f, 6.2f, 5.9f, // Semana 1 (Día 5: 7.2 pH desfase alto)
+                6.1f, 5.8f, 6.0f, 6.4f, 5.9f, 6.2f, 5.7f, // Semana 2
+                5.8f, 6.1f, 6.3f, 4.8f, 6.0f, 5.9f, 6.1f  // Semana 3 (Día 18: 4.8 pH desfase bajo)
             )
         }
     }
 
-    val unit = if (isTemperature) "°C" else "%"
-    val idealRangeText = if (isTemperature) "18 °C - 22 °C" else "50% - 70%"
+    val unit = when {
+        isTemperature -> "°C"
+        isHumidity -> "%"
+        else -> "pH"
+    }
+    
+    val idealRangeText = when {
+        isTemperature -> "18 °C - 22 °C"
+        isHumidity -> "50% - 70%"
+        else -> "5.5 - 6.5 pH"
+    }
 
     val modelProducer = remember { CartesianChartModelProducer() }
     LaunchedEffect(dataPoints) {
@@ -80,12 +106,12 @@ fun HistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("$metric History") },
+                title = { Text(strings.historyTitle(localizedMetric)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = strings.back
                         )
                     }
                 },
@@ -118,7 +144,7 @@ fun HistoryScreen(
                         text = if (selectedFromDateMillis != null) {
                             formatDate(selectedFromDateMillis)
                         } else {
-                            "From Date"
+                            strings.fromDate
                         }
                     )
                 }
@@ -130,7 +156,7 @@ fun HistoryScreen(
                         text = if (selectedToDateMillis != null) {
                             formatDate(selectedToDateMillis)
                         } else {
-                            "To Date"
+                            strings.toDate
                         }
                     )
                 }
@@ -148,7 +174,7 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Resumen de $metric (3 Semanas)",
+                        text = strings.summaryTitle(localizedMetric),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -157,7 +183,7 @@ fun HistoryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Rango Óptimo:",
+                            text = strings.idealRange,
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
@@ -177,7 +203,7 @@ fun HistoryScreen(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Se detectaron 2 días fuera del rango óptimo.",
+                            text = strings.anomalyDetected,
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFD32F2F)
                         )
@@ -198,7 +224,7 @@ fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Histórico de 21 Días ($unit)",
+                        text = strings.historyChartTitle(unit),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

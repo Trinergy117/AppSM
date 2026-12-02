@@ -3,46 +3,44 @@ package com.udistrital.appsm.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.udistrital.appsm.ui.theme.AppSMTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udistrital.appsm.ui.util.AppStrings
+import com.udistrital.appsm.ui.viewmodel.ControlViewModel
+import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ControlScreen(
-    onNavigateBack: () -> Unit = {}
+    viewModel: ControlViewModel = viewModel(),
+    settingsViewModel: SettingsViewModel = viewModel(),
+    onNavigateToDashboard: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {}
 ) {
-    var maxTemp by remember { mutableFloatStateOf(30f) }
-    var minHumidity by remember { mutableFloatStateOf(40f) }
-    var waterPump1 by remember { mutableStateOf(true) }
-    var ventilationFans by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
+    val settingsState by settingsViewModel.uiState.collectAsState()
+    val strings = AppStrings.get(settingsState.language)
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("System Controls") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
+                title = { Text(strings.controlTitle) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         },
@@ -53,9 +51,9 @@ fun ControlScreen(
             ) {
                 NavigationBarItem(
                     selected = false,
-                    onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Speed, contentDescription = "Dashboard") },
-                    label = { Text("Dashboard") },
+                    onClick = onNavigateToDashboard,
+                    icon = { Icon(Icons.Default.Speed, contentDescription = strings.navDashboard) },
+                    label = { Text(strings.navDashboard) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -63,9 +61,9 @@ fun ControlScreen(
                 )
                 NavigationBarItem(
                     selected = true,
-                    onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Tune, contentDescription = "Controls") },
-                    label = { Text("Controls") },
+                    onClick = { /* Already on Controls */ },
+                    icon = { Icon(Icons.Default.Tune, contentDescription = strings.navControls) },
+                    label = { Text(strings.navControls) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.onPrimary,
@@ -74,9 +72,9 @@ fun ControlScreen(
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { /* TODO */ },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
+                    onClick = onNavigateToSettings,
+                    icon = { Icon(Icons.Default.Settings, contentDescription = strings.navSettings) },
+                    label = { Text(strings.navSettings) },
                     colors = NavigationBarItemDefaults.colors(
                         unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                         unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -95,7 +93,7 @@ fun ControlScreen(
             // Climate Thresholds Section
             item {
                 Text(
-                    text = "Climate Thresholds",
+                    text = strings.climateThresholds,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -104,13 +102,13 @@ fun ControlScreen(
             item {
                 Column {
                     Text(
-                        text = "Max Temp: ${maxTemp.toInt()}°C",
+                        text = strings.maxTempLabel(uiState.maxTemp.toInt()),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Slider(
-                        value = maxTemp,
-                        onValueChange = { maxTemp = it },
+                        value = uiState.maxTemp,
+                        onValueChange = { viewModel.updateMaxTemp(it) },
                         valueRange = 0f..50f
                     )
                 }
@@ -119,13 +117,13 @@ fun ControlScreen(
             item {
                 Column {
                     Text(
-                        text = "Min Humidity: ${minHumidity.toInt()}%",
+                        text = strings.minHumidityLabel(uiState.minHumidity.toInt()),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Slider(
-                        value = minHumidity,
-                        onValueChange = { minHumidity = it },
+                        value = uiState.minHumidity,
+                        onValueChange = { viewModel.updateMinHumidity(it) },
                         valueRange = 0f..100f
                     )
                 }
@@ -135,7 +133,7 @@ fun ControlScreen(
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Manual Actuators",
+                    text = strings.manualActuators,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -148,12 +146,12 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Water Pump 1",
+                        text = strings.waterPump1,
                         style = MaterialTheme.typography.titleMedium
                     )
                     Switch(
-                        checked = waterPump1,
-                        onCheckedChange = { waterPump1 = it }
+                        checked = uiState.waterPump1,
+                        onCheckedChange = { viewModel.updateWaterPump1(it) }
                     )
                 }
             }
@@ -165,12 +163,12 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Ventilation Fans",
+                        text = strings.ventilationFans,
                         style = MaterialTheme.typography.titleMedium
                     )
                     Switch(
-                        checked = ventilationFans,
-                        onCheckedChange = { ventilationFans = it }
+                        checked = uiState.ventilationFans,
+                        onCheckedChange = { viewModel.updateVentilationFans(it) }
                     )
                 }
             }
@@ -179,20 +177,17 @@ fun ControlScreen(
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { /* TODO */ },
+                    onClick = {
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(strings.configSaved)
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Save Configuration")
+                    Text(strings.saveConfiguration)
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ControlScreenPreview() {
-    AppSMTheme {
-        ControlScreen()
     }
 }

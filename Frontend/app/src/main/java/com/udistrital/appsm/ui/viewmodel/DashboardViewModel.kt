@@ -20,54 +20,46 @@ class DashboardViewModel : ViewModel() {
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
-        // Al instanciarse el ViewModel, empezamos a "escuchar" datos
         startMockTelemetryStream()
     }
 
     private fun startMockTelemetryStream() {
         viewModelScope.launch {
-            // Simulamos datos iniciales normales
             var currentTemp = 24.0
             var currentHum = 60.0
-            var currentCo2 = 400.0
+            var currentPh = 6.0
 
             while (true) {
-                // Generar datos ligeramente aleatorios usando kotlin.random.Random
                 currentTemp += kotlin.random.Random.nextDouble(-0.5, 0.5)
                 currentHum += kotlin.random.Random.nextDouble(-2.0, 2.0)
-                currentCo2 += kotlin.random.Random.nextDouble(-10.0, 20.0)
+                currentPh += kotlin.random.Random.nextDouble(-0.1, 0.1)
 
-                // Lógica simple de estado (para simular advertencias)
                 val status = when {
-                    currentTemp > 28.0 || currentCo2 > 1000.0 -> TelemetryStatus.WARNING
-                    currentTemp > 35.0 -> TelemetryStatus.CRITICAL
+                    currentTemp > 35.0 || currentPh < 5.0 || currentPh > 7.0 -> TelemetryStatus.CRITICAL
+                    currentTemp > 28.0 || currentPh < 5.5 || currentPh > 6.5 -> TelemetryStatus.WARNING
                     else -> TelemetryStatus.NORMAL
                 }
 
                 val newTelemetry = Telemetry(
                     temperature = currentTemp,
                     humidity = currentHum,
-                    co2Level = currentCo2,
+                    phLevel = currentPh,
                     timestamp = System.currentTimeMillis(),
                     status = status
                 )
 
                 _uiState.value = DashboardUiState.Success(newTelemetry)
 
-                // Simular que recibimos un dato nuevo cada 3 segundos
                 delay(3000)
             }
         }
     }
 
     fun downloadReport() {
-        // Aquí iría la lógica para generar el PDF/Excel
-        // Por ahora lo simulamos imprimiendo en el Log de Android
         println("Simulando descarga de reporte de la telemetría actual...")
     }
 }
 
-// Estados posibles de la pantalla del Dashboard
 sealed class DashboardUiState {
     object Loading : DashboardUiState()
     data class Success(val telemetry: Telemetry) : DashboardUiState()
