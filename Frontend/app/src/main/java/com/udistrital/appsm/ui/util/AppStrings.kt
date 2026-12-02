@@ -49,8 +49,8 @@ interface StringsDefinition {
     // Control
     val controlTitle: String
     val climateThresholds: String
-    val maxTempLabel: (Int) -> String
-    val minHumidityLabel: (Int) -> String
+    val labelMin: String
+    val labelMax: String
     val manualActuators: String
     val waterPump1: String
     val ventilationFans: String
@@ -118,8 +118,8 @@ private object SpanishStrings : StringsDefinition {
 
     override val controlTitle = "Controles del Sistema"
     override val climateThresholds = "Umbrales Climáticos"
-    override val maxTempLabel: (Int) -> String = { temp -> "Temp. Máxima: $temp°C" }
-    override val minHumidityLabel: (Int) -> String = { hum -> "Humedad Mínima: $hum%" }
+    override val labelMin = "Min"
+    override val labelMax = "Max"
     override val manualActuators = "Actuadores Manuales"
     override val waterPump1 = "Bomba de Agua 1"
     override val ventilationFans = "Ventiladores de Ventilación"
@@ -184,8 +184,8 @@ private object EnglishStrings : StringsDefinition {
 
     override val controlTitle = "System Controls"
     override val climateThresholds = "Climate Thresholds"
-    override val maxTempLabel: (Int) -> String = { temp -> "Max Temp: $temp°C" }
-    override val minHumidityLabel: (Int) -> String = { hum -> "Min Humidity: $hum%" }
+    override val labelMin = "Min"
+    override val labelMax = "Max"
     override val manualActuators = "Manual Actuators"
     override val waterPump1 = "Water Pump 1"
     override val ventilationFans = "Ventilation Fans"

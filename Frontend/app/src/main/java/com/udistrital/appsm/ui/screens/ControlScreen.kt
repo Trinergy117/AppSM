@@ -2,6 +2,7 @@ package com.udistrital.appsm.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udistrital.appsm.ui.util.AppStrings
@@ -99,33 +101,99 @@ fun ControlScreen(
                 )
             }
 
+            // Temperatura
             item {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = strings.maxTempLabel(uiState.maxTemp.toInt()),
-                        style = MaterialTheme.typography.titleMedium
+                        text = strings.metricTemperature,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Slider(
-                        value = uiState.maxTemp,
-                        onValueChange = { viewModel.updateMaxTemp(it) },
-                        valueRange = 0f..50f
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = uiState.minTemp,
+                            onValueChange = { viewModel.updateMinTemp(it) },
+                            label = { Text(strings.labelMin) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = uiState.maxTemp,
+                            onValueChange = { viewModel.updateMaxTemp(it) },
+                            label = { Text(strings.labelMax) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
+            // Humedad
             item {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = strings.minHumidityLabel(uiState.minHumidity.toInt()),
-                        style = MaterialTheme.typography.titleMedium
+                        text = strings.metricHumidity,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Slider(
-                        value = uiState.minHumidity,
-                        onValueChange = { viewModel.updateMinHumidity(it) },
-                        valueRange = 0f..100f
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = uiState.minHumidity,
+                            onValueChange = { viewModel.updateMinHumidity(it) },
+                            label = { Text(strings.labelMin) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = uiState.maxHumidity,
+                            onValueChange = { viewModel.updateMaxHumidity(it) },
+                            label = { Text(strings.labelMax) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            // pH
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = strings.metricPh,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = uiState.minPh,
+                            onValueChange = { viewModel.updateMinPh(it) },
+                            label = { Text(strings.labelMin) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = uiState.maxPh,
+                            onValueChange = { viewModel.updateMaxPh(it) },
+                            label = { Text(strings.labelMax) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 

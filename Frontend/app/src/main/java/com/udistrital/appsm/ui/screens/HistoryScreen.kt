@@ -23,6 +23,7 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.core.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.core.cartesian.data.lineSeries
 import com.udistrital.appsm.ui.util.AppStrings
+import com.udistrital.appsm.ui.viewmodel.ControlViewModel
 import com.udistrital.appsm.ui.viewmodel.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -33,6 +34,7 @@ import java.util.TimeZone
 @Composable
 fun HistoryScreen(
     metric: String,
+    controlViewModel: ControlViewModel = viewModel(),
     settingsViewModel: SettingsViewModel = viewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
@@ -42,6 +44,7 @@ fun HistoryScreen(
     var selectedFromDateMillis by remember { mutableStateOf<Long?>(null) }
     var selectedToDateMillis by remember { mutableStateOf<Long?>(null) }
 
+    val controlState by controlViewModel.uiState.collectAsState()
     val settingsState by settingsViewModel.uiState.collectAsState()
     val strings = AppStrings.get(settingsState.language)
 
@@ -75,9 +78,9 @@ fun HistoryScreen(
                 58.0f, 63.0f, 67.0f, 76.0f, 61.0f, 54.0f, 59.0f  // Semana 3
             )
             else -> listOf(
-                5.8f, 6.1f, 6.0f, 6.3f, 7.2f, 6.2f, 5.9f, // Semana 1 (Día 5: 7.2 pH desfase alto)
+                5.8f, 6.1f, 6.0f, 6.3f, 7.2f, 6.2f, 5.9f, // Semana 1
                 6.1f, 5.8f, 6.0f, 6.4f, 5.9f, 6.2f, 5.7f, // Semana 2
-                5.8f, 6.1f, 6.3f, 4.8f, 6.0f, 5.9f, 6.1f  // Semana 3 (Día 18: 4.8 pH desfase bajo)
+                5.8f, 6.1f, 6.3f, 4.8f, 6.0f, 5.9f, 6.1f  // Semana 3
             )
         }
     }
@@ -87,11 +90,11 @@ fun HistoryScreen(
         isHumidity -> "%"
         else -> "pH"
     }
-    
+
     val idealRangeText = when {
-        isTemperature -> "18 °C - 22 °C"
-        isHumidity -> "50% - 70%"
-        else -> "5.5 - 6.5 pH"
+        isTemperature -> "${controlState.minTemp} °C - ${controlState.maxTemp} °C"
+        isHumidity -> "${controlState.minHumidity}% - ${controlState.maxHumidity}%"
+        else -> "${controlState.minPh} - ${controlState.maxPh} pH"
     }
 
     val modelProducer = remember { CartesianChartModelProducer() }

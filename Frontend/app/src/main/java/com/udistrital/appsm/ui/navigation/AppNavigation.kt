@@ -126,6 +126,7 @@ fun AppNavigation() {
             val metric = backStackEntry.arguments?.getString("metric") ?: "Unknown"
             HistoryScreen(
                 metric = metric,
+                controlViewModel = controlViewModel,
                 settingsViewModel = settingsViewModel,
                 onNavigateBack = {
                     navController.popBackStack()

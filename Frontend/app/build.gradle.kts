@@ -55,6 +55,11 @@ dependencies {
     implementation("com.patrykandpatrick.vico:compose:2.0.0-alpha.25")
     implementation("com.patrykandpatrick.vico:compose-m3:2.0.0-alpha.25")
 
+    // Room Database
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    annotationProcessor("androidx.room:room-compiler:2.8.5")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

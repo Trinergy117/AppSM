@@ -3,7 +3,6 @@ package com.udistrital.appsm.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
@@ -50,11 +49,6 @@ fun DashboardScreen(
                     navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { viewModel.downloadReport() }) {
-                Icon(imageVector = Icons.Default.Download, contentDescription = strings.downloadReport)
-            }
         },
         bottomBar = {
             NavigationBar(

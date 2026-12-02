@@ -1,54 +1,73 @@
 package com.udistrital.appsm.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = ElectricLime,
+    onPrimary = DeepDark,
+    primaryContainer = RoyalBlue,
+    onPrimaryContainer = LightText,
+
+    secondary = RoyalBlue,
+    onSecondary = LightText,
+    secondaryContainer = DarkContainer,
+    onSecondaryContainer = ElectricLime,
+
+    tertiary = ElectricLime,
+    onTertiary = DeepDark,
+
+    background = DeepDark,
+    onBackground = LightText,
+
+    surface = DarkContainer,
+    onSurface = LightText,
+
+    surfaceVariant = DarkContainer,
+    onSurfaceVariant = LightText,
+
+    outline = RoyalBlue,
+    outlineVariant = DarkContainer
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = DeepNavy,
     onPrimary = Color.White,
+    primaryContainer = ElectricYellow,
+    onPrimaryContainer = CharcoalText,
+
+    secondary = DeepNavy,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondaryContainer = LightCardVariant,
+    onSecondaryContainer = CharcoalText,
+
+    tertiary = ElectricYellow,
+    onTertiary = CharcoalText,
+
+    background = LightBgSky,
+    onBackground = CharcoalText,
+
+    surface = LightSurface,
+    onSurface = CharcoalText,
+
+    surfaceVariant = LightSurface,
+    onSurfaceVariant = CharcoalText,
+
+    outline = DeepNavy,
+    outlineVariant = LightCardVariant
 )
 
 @Composable
 fun AppSMTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
