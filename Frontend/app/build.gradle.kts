@@ -50,6 +50,11 @@ dependencies {
     // Navigation Compose
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
+    // Vico Chart Library
+    implementation("com.patrykandpatrick.vico:core:2.0.0-alpha.25")
+    implementation("com.patrykandpatrick.vico:compose:2.0.0-alpha.25")
+    implementation("com.patrykandpatrick.vico:compose-m3:2.0.0-alpha.25")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

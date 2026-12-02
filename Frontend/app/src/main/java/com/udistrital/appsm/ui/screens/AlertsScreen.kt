@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.udistrital.appsm.ui.theme.AppSMTheme
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +30,11 @@ fun AlertsScreen(
     var enablePushNotifications by remember { mutableStateOf(false) }
     var emailAlertsCritical by remember { mutableStateOf(false) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -45,7 +50,7 @@ fun AlertsScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = { /* TODO */ }) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
@@ -242,7 +247,13 @@ fun AlertsScreen(
                             )
                             Switch(
                                 checked = enablePushNotifications,
-                                onCheckedChange = { enablePushNotifications = it }
+                                onCheckedChange = { newValue ->
+                                    enablePushNotifications = newValue
+                                    scope.launch {
+                                        snackbarHostState.currentSnackbarData?.dismiss()
+                                        snackbarHostState.showSnackbar("Preferencias de alertas guardadas")
+                                    }
+                                }
                             )
                         }
 
@@ -257,7 +268,13 @@ fun AlertsScreen(
                             )
                             Switch(
                                 checked = emailAlertsCritical,
-                                onCheckedChange = { emailAlertsCritical = it }
+                                onCheckedChange = { newValue ->
+                                    emailAlertsCritical = newValue
+                                    scope.launch {
+                                        snackbarHostState.currentSnackbarData?.dismiss()
+                                        snackbarHostState.showSnackbar("Preferencias de alertas guardadas")
+                                    }
+                                }
                             )
                         }
                     }
